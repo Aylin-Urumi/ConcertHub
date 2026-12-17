@@ -1,0 +1,65 @@
+@startuml
+!pragma layout smetana
+hide empty members
+class Concert {
+ id : Long
+ startsAt : Instant
+ status : ConcertStatus
+ cancel()
+}
+class Seat {
+ id : Long
+ code : String
+ category : Category
+ hold()
+ sell()
+ release()
+}
+interface SeatState {
+ hold()
+ sell()
+ release()
+}
+Available ..|> SeatState
+Held ..|> SeatState
+Sold ..|> SeatState
+class Reservation {
+ id : UUID
+ expiresAt : Instant
+ basePrice : BigDecimal
+ validAt(now : Instant) : boolean
+}
+class User {
+ id : Long
+ email : String
+ role : Role
+}
+class Payment {
+ id : Long
+ total : BigDecimal
+}
+abstract class Ticket {
+ qrKey : UUID
+ paidPrice : BigDecimal
+ status : TicketStatus
+ cancel()
+}
+VipTicket --|> Ticket
+StandardTicket --|> Ticket
+class Notification {
+ message : String
+ createdAt : Instant
+}
+Concert "1" *-- "1..*" Seat
+Seat "0..*" --> "1" SeatState
+Seat "1" -- "0..*" Reservation : geçmiş
+User "1" -- "0..*" Reservation
+Reservation "1" -- "0..1" Ticket
+Seat "1" -- "0..*" Ticket : en çok bir aktif
+Payment "1" -- "1..*" Ticket
+User "1" -- "0..*" Notification
+User "1" -- "0..*" Payment
+note right of Seat
+En fazla bir güncel rezervasyon
+end note
+@enduml

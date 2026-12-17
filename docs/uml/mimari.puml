@@ -1,0 +1,22 @@
+@startuml
+!pragma layout smetana
+[Tarayıcı] as UI
+package "Spring Boot / localhost" {
+ [Presentation\nMVC ve Thymeleaf] as P
+ [Application\nBookingFacade ve servisler] as A
+ [Domain\nKoltuk, bilet ve kurallar] as D
+ [Infrastructure\nJPA, simülatörler ve bildirimler] as I
+ interface PaymentPort as Pay
+ interface SeatRepository as Repo
+}
+database PostgreSQL as DB
+UI --> P : HTTP
+P --> A
+A --> D
+A --> Pay
+A --> Repo
+I ..|> Repo
+I ..|> Pay
+I --> DB
+A ..> I : işlem sonrası olay
+@enduml

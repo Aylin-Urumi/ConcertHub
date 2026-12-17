@@ -1,0 +1,46 @@
+@startuml
+!pragma layout smetana
+left to right direction
+actor Ziyaretçi as Z
+actor Üye as U
+actor Yönetici as Y
+rectangle ConcertHub {
+ (Kayıt ol) as A
+ (Giriş yap) as B
+ (Konser ara ve filtrele) as C
+ (Salonu görüntüle) as D
+ (Koltuk seç ve rezerve et) as E
+ (Rezervasyonu bırak) as F
+ (Bilet satın al) as G
+ (Fiyat hesapla) as H
+ (Ödemeyi simüle et) as I
+ (QR biletleri görüntüle) as J
+ (Bileti iptal et) as K
+ (Bildirimleri oku) as L
+ (Konser ekle) as M
+ (Konser düzenle) as N
+ (Fiyat ve kapasite yönet) as O
+ (Konseri iptal et) as P
+ (Satış istatistiklerini incele) as R
+}
+Z --> A
+Z --> B
+Z --> C
+U --> B
+U --> C
+U --> D
+U --> E
+U --> F
+U --> G
+G ..> H : <<include>>
+G ..> I : <<include>>
+U --> J
+U --> K
+U --> L
+Y --> B
+Y --> M
+Y --> N
+Y --> O
+Y --> P
+Y --> R
+@enduml

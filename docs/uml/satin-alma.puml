@@ -1,0 +1,38 @@
+@startuml
+actor Üye
+participant BookingFacade as F
+database PostgreSQL as DB
+participant PricingService as S
+participant PaymentPort as P
+participant TicketCreator as T
+participant NotificationListener as N
+Üye -> F : checkout(seçim kimlikleri)
+group Tek işlem
+ F -> DB : Konseri ve sıralı koltukları kilitle
+ F -> F : Tüm seçimleri, sahibi ve süreyi doğrula
+ alt Geçersiz seçim
+ F -> DB : İşlemi geri al
+ F --> Üye : Planı yenile
+ else Tümü geçerli
+ F -> S : Bilet fiyatlarını ve toplamı hesapla
+ F -> P : Toplamı bir kez simüle et
+ F -> F : Süreleri tekrar kontrol et
+ alt Ret veya sürenin dolması
+ F -> DB : İşlemi geri al
+ F --> Üye : Satış gerçekleşmedi
+ else Başarı
+ loop Her koltuk
+ F -> T : issue()
+ end
+ F -> DB : Ödeme, bilet ve durumları yaz
+ F -> F : PurchaseCompleted yayımla
+ F -> DB : COMMIT
+ end
+ end
+end
+opt Yalnız başarılı commit
+ F -> N : Spring AFTER_COMMIT
+ N -> DB : Ayrı işlemde bildirim yaz
+ F --> Üye : QR biletleri göster
+end
+@enduml
