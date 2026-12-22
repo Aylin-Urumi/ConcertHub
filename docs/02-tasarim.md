@@ -26,11 +26,11 @@ Mikroservisler bağımsız dağıtım sağlar ancak çoklu satışta dağıtık 
 
 ```sql
 CREATE UNIQUE INDEX uq_active_ticket_seat
-ON ticket (seat_id) WHERE status = 'ACTIVE';
+ON tickets (seat_id) WHERE status = 'ACTIVE';
 ```
 
 7. Bilet iptalinde aynı kilit sırası ve sahiplik kontrolünden sonra bilet pasifleştirilir, koltuk boşaltılır. Geçmişi olan koltuk kapasite azaltılırken fiziksel silinmez, satış dışı bırakılır. Konser iptalinde konser durumu yeni satışı engeller.
-8. ApplicationEventPublisher işlem içinde PurchaseCompleted veya TicketCancelled yayımlar. @TransactionalEventListener(AFTER_COMMIT) ayrı bir serviste REQUIRES_NEW ile bildirimi yazar. Dinleyiciye değişmez kimlikler iletilir.
+8. ApplicationEventPublisher işlem içinde PurchaseCompleted veya TicketCancelled yayımlar. @TransactionalEventListener(AFTER_COMMIT) NotificationListener içinde REQUIRES_NEW ile bildirimi yazar. Dinleyiciye değişmez kimlikler iletilir.
 
 ## Desenlerin savunması
 
@@ -42,7 +42,7 @@ ON ticket (seat_id) WHERE status = 'ACTIVE';
 | Facade | BookingFacade seçim, bırakma, özet ve satın alma için tek giriş sağlar. | Controller içinde sıralama, doğrulamanın atlanması riskini artırır. |
 | Strategy | Normal, Student ve EarlyBird uygun tutarı hesaplar. PricingService en küçüğünü seçer. | Zincirleme indirim iki kuralı yanlışlıkla birleştirebilir. |
 | Observer | Satış ve iptal olaylarını NotificationListener dinler. | Doğrudan bildirim çağrısı geri alınan satışta yanlış mesaj oluşturabilir. |
-| State | SeatState davranışı durumlara dağıtır. Available tutar, Held satar veya bırakır, Sold yalnız geçerli iptalle açılır. Kalıcı durum kodu davranışa eşlenir. | Dağınık koşullar geçersiz geçişlere yol açabilir. |
+| State | SeatState davranışı durumlara dağıtır. AvailableState tutar, ReservedState satar veya bırakır, SoldState yalnız geçerli iptalle açılır. Kalıcı durum kodu davranışa eşlenir. | Dağınık koşullar geçersiz geçişlere yol açabilir. |
 | Repository | SeatRepository.lockOrdered kilitli sorguyu soyutlar. JpaSeatRepository uygular. | Serviste SQL kullanmak PostgreSQL ayrıntılarını iş akışına taşır. |
 
 ## İlkelerin kod incelemesinde aranacak kanıtları

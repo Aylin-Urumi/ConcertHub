@@ -1,0 +1,14 @@
+<!doctype html><html lang="tr" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{common::head}"></head>
+<body><div th:replace="~{common::header}"></div><main class="wrap narrow panel">
+<a th:href="@{/show/{id}(id=${id})}">← Seçimleri düzenle</a><h1>Ödeme özeti</h1>
+<form class="stack" th:action="@{/show/{id}/checkout(id=${id})}" method="post">
+<div class="line" th:each="l:${quote.lines}" th:with="r=${l.reservation}">
+<input type="hidden" name="items" th:value="${r.seat.id+':'+r.id}">
+<input type="hidden" name="students" th:if="${l.student}" th:value="${r.id}">
+<b>[[${r.seat.code}]] · [[${@fmt.money(l.price)}]]</b><time th:attr="data-until=${r.expiresAt}"></time>
+<p>[[${@fmt.money(r.basePrice)}]] · [[${l.student?'Öğrenci %20':(r.early?'Erken alım %10':'Normal')}]]</p></div>
+<h3>Toplam [[${@fmt.money(quote.total)}]]</h3>
+<select name="provider" class="form-select" aria-label="Ödeme yöntemi"><option value="card">Kart simülasyonu</option><option value="wallet">Cüzdan simülasyonu</option></select>
+<label><input type="checkbox" name="decline" value="true"> Reddedilen ödemeyi dene</label>
+<button class="btn accent">Ödemeyi simüle et</button><small>Gerçek tahsilat yapılmaz.</small>
+</form></main></body></html>

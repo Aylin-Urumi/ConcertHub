@@ -1,0 +1,12 @@
+<!doctype html><html lang="tr" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{common::head}"></head>
+<body><div th:replace="~{common::header}"></div><main class="wrap page">
+<h1>Biletlerim</h1><div class="split"><section class="stack">
+<div class="panel" th:if="${tickets.empty}">Henüz biletin yok. <a href="/" class="reset">Konserleri keşfet →</a></div>
+<article class="panel pass" th:each="t:${tickets}" th:with="c=${t.seat.concert}">
+<div><h2 th:text="${c.artist}"></h2><p>[[${c.venue}]] · [[${@fmt.date(c.startsAt,'dd MMM yyyy HH:mm')}]]</p>
+<b>[[${t.seat.code}]] · [[${t.seat.category.name()=='VIP'?'VIP':'Standart'}]] · [[${@fmt.money(t.paidPrice)}]]</b>
+<form th:if="${t.active and c.isOpenForSale(now)}" th:action="@{/tickets/{id}/cancel(id=${t.id})}" method="post" data-confirm="Bu bileti iptal etmek istiyor musun?">
+<input type="hidden" name="show" th:value="${c.id}"><input type="hidden" name="seat" th:value="${t.seat.id}"><button class="btn btn-outline-danger mt-3">Bileti iptal et</button></form></div>
+<img width="138" height="138" th:if="${t.active}" alt="Bilet QR kodu" th:src="@{/qr/{key}(key=${t.qrKey})}"><strong th:unless="${t.active}">İptal edildi</strong></article>
+</section><aside class="panel"><h2>Bildirimler</h2><p th:if="${notes.empty}">Yeni bildirim yok.</p>
+<div class="line" th:each="n:${notes}">[[${n.message}]]<small>[[${@fmt.date(n.createdAt,'dd MMM HH:mm')}]]</small></div></aside></div></main></body></html>

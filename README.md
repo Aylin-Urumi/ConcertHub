@@ -1,32 +1,24 @@
 # ConcertHub
 
-Konser bileti satış ve yönetim sistemi · Tasarım aşaması
+Yerel konser keşfi, numaralı koltuk rezervasyonu ve simüle bilet satışı. Örnek konserler kurgusaldır. Gerçek ödeme yapılmaz.
 
-1. [Gereksinimler ve kabul testleri](docs/01-gereksinimler.md)
-2. [Mimari, desenler ve işlem kuralları](docs/02-tasarim.md)
+## macOS üzerinde çalıştırma
 
-| Diyagram | Savunmada cevapladığı soru | PlantUML |
-|---|---|---|
-| [Kullanım senaryoları](docs/uml/kullanim.svg) | Hangi aktör hangi işlemi yapar? | [Kaynak](docs/uml/kullanim.puml) |
-| [Mimari](docs/uml/mimari.svg) | Ödeme sağlayıcısı değiştiğinde hangi katman etkilenir? | [Kaynak](docs/uml/mimari.puml) |
-| [Alan sınıfları](docs/uml/sinif.svg) | Aynı koltuğun geçmişte birçok bileti olabilirken neden tek aktif bileti olabilir? | [Kaynak](docs/uml/sinif.puml) |
-| [Satın alma sırası](docs/uml/satin-alma.svg) | İkinci koltuk geçersizse ilk koltuğa ne olur? | [Kaynak](docs/uml/satin-alma.puml) |
+Homebrew ile openjdk@21, postgresql@17 ve maven kurulu olmalıdır. Proje klasöründe çalıştırın.
 
-## Değerlendirme planı
+```sh
+./setup-db.sh
+./dev.sh package
+./start.sh
+```
 
-| Ölçüt | Puan | Gösterilecek kanıt |
-|---|---:|---|
-| Problem ve gereksinimler | 5 | G01–G12 ve iki alıcının A1 yarışı |
-| Mimari ve desenler | 45 | Tasarım kararları, alternatifler ve ileride ilgili sınıflar |
-| Sınıf diyagramı | 10 | Alan modeli, çokluklar ve uygulama sonrası kodla karşılaştırma |
-| Kullanım senaryoları | 5 | Aktörler, sistem sınırı ve zorunlu alt işlemler |
-| Tasarım ilkeleri | 15 | Tasarım bölümündeki kontroller ve kod örnekleri |
-| Çalışabilirlik | 5 | Çevrimdışı açılış, JUnit, Mockito ve PostgreSQL yarış testleri |
-| Rapor | 5 | Gerçek uygulama ve tasarım arasındaki farkların açıklaması |
-| Savunma | 10 | İki oturumlu demo, başarısız ödeme ve iptal sonrası yeniden satış |
+İlk derlemede Maven paketleri indirilir. Sonraki derlemelerde `./dev.sh -o package` kullanılabilir. [Yerel site](http://127.0.0.1:8080) yalnız bu makineden erişilebilir. Uygulama Ctrl+C ile durur. JAR zaten derlenmişse yeniden başlatmak için ./start.sh yeterlidir.
 
-## İlk geliştirme adımı
+- Yönetici e-postası admin@concerthub.local. İlk açılışta yerel parola üretilir. Mac terminalinde `pbcopy < ~/.config/concerthub/admin-password` ile kopyalayıp giriş alanına yapıştırın. Yönetim bağlantısı yalnızca yöneticiye görünür.
+- PostgreSQL 17, 55432 portunda çalışır. Yerel parola ve veri dizini ~/.config/concerthub içinde kalır. Bu dizini paylaşmayın. Veritabanını durdurmak için `"$(brew --prefix postgresql@17)/bin/pg_ctl" -D "$HOME/.config/concerthub/pg17" stop` çalıştırın.
+- schema.sql boş tablolar ve benzersiz indeksler oluşturur. Hibernate şemayı doğrular. Boş konser kataloğuna altı örnek etkinlik eklenir. Testler aynı yerel veritabanında kendi deneme kayıtlarını oluşturur ve temizler.
+- İş kuralları için [gereksinimler](docs/01-gereksinimler.md), [tasarım](docs/02-tasarim.md), [ders notları](docs/03-ders-eslestirmesi.md) ve [demo rehberi](docs/04-demo.md) okunabilir.
 
-Java 21, Maven ve yerel PostgreSQL ortamını doğrula. Spring Boot temel projesinde veritabanı bağlantısını ve çevrimdışı test çalıştırmayı doğruladıktan sonra alan modeline geç. İlk kritik testte iki kullanıcı A1 için yarışmalı ve yalnız biri rezervasyon almalıdır.
+## Diyagramlar
 
-[Ders sunumlarıyla tasarım kontrolü](docs/03-ders-eslestirmesi.md)
+[Kullanım](docs/uml/kullanim.svg) · [Mimari](docs/uml/mimari.svg) · [Sınıflar](docs/uml/sinif.svg) · [Satın alma](docs/uml/satin-alma.svg)

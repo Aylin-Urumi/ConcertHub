@@ -1,0 +1,23 @@
+<!doctype html><html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConcertHub • Canlı müzik</title>
+<link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css"><link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script></head>
+<body><div th:fragment="header">
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1116 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4Z M15 6v2m0 3v2m0 3v2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+</svg>
+<header><nav class="wrap">
+<a href="/" class="brand"><svg viewBox="0 0 38 38"><path d="M3 16v7m6-14v20m7-25v30m7-23v16m7-19v22m6-15v8"/></svg>Concert<span>Hub</span></a>
+<a href="/" class="explore">Keşfet</a><a href="/tickets"><svg><use href="#ticket"/></svg> Biletlerim</a>
+<a th:if="${me!=null and me.admin}" href="/admin">Yönetim</a>
+<div class="auth" th:if="${me==null}"><a href="/login">Giriş yap</a><a href="/register" class="btn dark">Kayıt ol</a></div>
+<form class="auth" th:if="${me!=null}" th:action="@{/logout}" method="post"><a href="/tickets" th:text="${me.fullName}"></a><button class="btn dark">Çıkış</button></form>
+</nav></header>
+<div class="wrap" th:if="${notice}"><div class="alert alert-light mt-3" role="status" th:text="${notice}"></div></div>
+</div></body></html>

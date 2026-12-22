@@ -2,7 +2,6 @@ package com.concerthub.domain.entity;
 
 import com.concerthub.domain.enums.UserRole;
 import jakarta.persistence.*;
-
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Objects;
@@ -11,93 +10,90 @@ import java.util.Objects;
 @Table(name = "users")
 public class User {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Column(nullable = false, length = 100)
-    private String fullName;
+  @Column(nullable = false, length = 100)
+  private String fullName;
 
-    @Column(nullable = false, unique = true, length = 255)
-    private String email;
+  @Column(nullable = false, unique = true, length = 255)
+  private String email;
 
-    @Column(nullable = false)
-    private String passwordHash;
+  @Column(nullable = false)
+  private String passwordHash;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private UserRole role;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 20)
+  private UserRole role;
 
-    @Column(nullable = false, updatable = false)
-    private Instant createdAt;
+  @Column(nullable = false, updatable = false)
+  private Instant createdAt;
 
-    protected User() {
+  protected User() {}
+
+  public User(String fullName, String email, String passwordHash) {
+
+    if (fullName == null || fullName.isBlank()) {
+      throw new IllegalArgumentException("Ad soyad boş olamaz.");
     }
 
-    public User(String fullName, String email, String passwordHash) {
-
-        if (fullName == null || fullName.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Ad soyad boş olamaz."
-            );
-        }
-
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException(
-                    "E-posta boş olamaz."
-            );
-        }
-
-        if (passwordHash == null || passwordHash.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Parola özeti boş olamaz."
-            );
-        }
-
-        this.fullName = fullName.trim();
-        this.email = email.trim().toLowerCase(Locale.ROOT);
-        this.passwordHash = passwordHash;
-        this.role = UserRole.USER;
-        this.createdAt = Instant.now();
+    if (email == null || email.isBlank()) {
+      throw new IllegalArgumentException("E-posta boş olamaz.");
     }
 
-    public Long getId() {
-        return id;
+    if (passwordHash == null || passwordHash.isBlank()) {
+      throw new IllegalArgumentException("Parola özeti boş olamaz.");
     }
 
-    public String getFullName() {
-        return fullName;
+    this.fullName = fullName.trim();
+    this.email = email.trim().toLowerCase(Locale.ROOT);
+    this.passwordHash = passwordHash;
+    this.role = UserRole.USER;
+    this.createdAt = Instant.now();
+  }
+
+  public Long getId() {
+    return id;
+  }
+
+  public String getFullName() {
+    return fullName;
+  }
+
+  public String getEmail() {
+    return email;
+  }
+
+  public String getPasswordHash() {
+    return passwordHash;
+  }
+
+  public UserRole getRole() {
+    return role;
+  }
+
+  public Instant getCreatedAt() {
+    return createdAt;
+  }
+
+  public boolean isAdmin() {
+    return role == UserRole.ADMIN;
+  }
+
+  public void changePassword(String newPasswordHash) {
+    Objects.requireNonNull(newPasswordHash);
+
+    if (newPasswordHash.isBlank()) {
+      throw new IllegalArgumentException("Yeni parola özeti boş olamaz.");
     }
 
-    public String getEmail() {
-        return email;
-    }
+    this.passwordHash = newPasswordHash;
+  }
 
-    public String getPasswordHash() {
-        return passwordHash;
-    }
-
-    public UserRole getRole() {
-        return role;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public boolean isAdmin() {
-        return role == UserRole.ADMIN;
-    }
-
-    public void changePassword(String newPasswordHash) {
-        Objects.requireNonNull(newPasswordHash);
-
-        if (newPasswordHash.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Yeni parola özeti boş olamaz."
-            );
-        }
-
-        this.passwordHash = newPasswordHash;
-    }
+  public static User administrator(String email, String hash) {
+    User u = new User("Yönetici", email, hash);
+    u.role = UserRole.ADMIN;
+    return u;
+  }
 }

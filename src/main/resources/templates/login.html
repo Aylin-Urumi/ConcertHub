@@ -1,0 +1,11 @@
+<!doctype html><html lang="tr" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{common::head}"></head>
+<body><div th:replace="~{common::header}"></div>
+<main class="wrap narrow panel"><h1 th:text="${signup?'Hesap oluştur':'Giriş yap'}"></h1>
+<p th:if="${param.error}" class="text-danger">E-posta veya parola hatalı.</p>
+<form th:action="${signup?'/register':'/login'}" method="post" class="stack">
+<label th:if="${signup}">Ad soyad<input class="form-control" name="name" maxlength="100" required></label>
+<label>E-posta<input class="form-control" type="email" th:name="${signup?'email':'username'}" required autocomplete="email"></label>
+<label>Parola<input class="form-control" name="password" type="password" minlength="8" required></label>
+<button class="btn accent" th:text="${signup?'Kayıt ol':'Giriş yap'}"></button>
+<a th:href="${signup?'/login':'/register'}" th:text="${signup?'Zaten üyeyim · Giriş yap':'İlk kez mi geliyorsun? Kayıt ol'}"></a>
+</form></main></body></html>

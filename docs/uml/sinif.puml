@@ -10,19 +10,21 @@ class Concert {
 class Seat {
  id : Long
  code : String
- category : Category
- hold()
+ category : SeatCategory
+ reserve()
  sell()
  release()
+ cancelTicket()
 }
 interface SeatState {
- hold()
+ reserve()
  sell()
  release()
+ cancelTicket()
 }
-Available ..|> SeatState
-Held ..|> SeatState
-Sold ..|> SeatState
+AvailableState ..|> SeatState
+ReservedState ..|> SeatState
+SoldState ..|> SeatState
 class Reservation {
  id : UUID
  expiresAt : Instant
@@ -32,7 +34,7 @@ class Reservation {
 class User {
  id : Long
  email : String
- role : Role
+ role : UserRole
 }
 class Payment {
  id : Long
@@ -42,7 +44,7 @@ abstract class Ticket {
  qrKey : UUID
  paidPrice : BigDecimal
  status : TicketStatus
- cancel()
+ cancel(now : Instant)
 }
 VipTicket --|> Ticket
 StandardTicket --|> Ticket

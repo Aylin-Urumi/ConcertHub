@@ -1,0 +1,25 @@
+<!doctype html><html lang="tr" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{common::head}"></head>
+<body><div th:replace="~{common::header}"></div><main class="wrap page"><h1>Konser yönetimi</h1>
+<div class="split"><section class="stack">
+<article th:each="c:${shows}" class="panel">
+<h3>[[${c.artist}]] · [[${c.name}]]</h3><p>[[${@fmt.date(c.startsAt,'d MMM yyyy HH:mm')}]] · [[${c.venue}]]</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Kategori</th><th>Aktif / kapasite</th><th>Doluluk</th><th>Gelir</th></tr></thead>
+<tbody><tr th:each="s:${stats.get(c.id)}"><td th:text="${s.category}"></td><td>[[${s.sold}]] / [[${s.capacity}]]</td><td>%[[${s.occupancy()}]]</td><td>[[${@fmt.money(s.revenue)}]]</td></tr></tbody></table></div>
+<form th:if="${c.isOpenForSale(now)}" method="post" th:action="@{/admin/{id}/cancel(id=${c.id})}" data-confirm="Konser ve tüm biletleri iptal edilsin mi?">
+<a th:href="@{/admin(edit=${c.id})}+'#edit'" class="btn dark">Düzenle</a> <button class="btn btn-outline-danger">Konseri iptal et</button></form>
+<span th:unless="${c.isOpenForSale(now)}" th:text="${c.status.name()=='CANCELLED'?'İptal edildi':'Satış sona erdi'}"></span>
+</article></section>
+<form id="edit" class="panel stack" th:action="@{/admin/save}" method="post">
+<h2 th:text="${edit==null?'Konser ekle':'Düzenle'}"></h2>
+<input type="hidden" name="id" th:value="${edit?.id}">
+<label>Konser adı<input class="form-control" name="name" required maxlength="150" th:value="${edit?.name}"></label>
+<label>Sanatçı<input class="form-control" name="artist" required maxlength="150" th:value="${edit?.artist}"></label>
+<label>Mekân ve şehir<input class="form-control" name="venue" required maxlength="200" th:value="${edit?.venue}"></label>
+<label>Başlangıç (Türkiye)<input class="form-control" name="start" type="datetime-local" required th:value="${edit==null?'':@fmt.input(edit.startsAt)}"></label>
+<label>Standart fiyat (₺)<input class="form-control" name="standardPrice" type="number" min="0.01" step="0.01" required th:value="${edit?.standardPrice}"></label>
+<label>VIP fiyat (₺)<input class="form-control" name="vipPrice" type="number" min="0.01" step="0.01" required th:value="${edit?.vipPrice}"></label>
+<label>Standart kapasite<input class="form-control" name="standard" type="number" min="0" max="500" required th:value="${edit==null?48:stats.get(edit.id)[0].capacity}"></label>
+<label>VIP kapasite<input class="form-control" name="vip" type="number" min="0" max="500" required th:value="${edit==null?16:stats.get(edit.id)[1].capacity}"></label>
+<label>Kapak<select class="form-select" name="art"><option th:each="label,i:${ {'Rock','Alternatif','Pop','Caz','Elektronik','Klasik'} }" th:value="${i.index}" th:selected="${edit!=null and edit.artwork==i.index}" th:text="${label}"></option></select></label>
+<button class="btn accent">Kaydet</button><a href="/admin" th:if="${edit!=null}">Vazgeç</a></form>
+</div></main></body></html>
